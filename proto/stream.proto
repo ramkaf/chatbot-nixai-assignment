@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package stream;
+
+service StreamService {
+  // کلمه stream قبل از Chunk به معنای Client Streaming است
+  rpc StreamChunks (stream Chunk) returns (StreamResponse) {}
+}
+
+message Chunk {
+  string jobId = 1;
+  string content = 2;
+  bool done = 3;
+}
+
+message StreamResponse {
+  bool success = 1;
+}

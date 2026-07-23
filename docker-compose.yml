@@ -1,0 +1,98 @@
+services:
+
+  postgres:
+    image: postgres:16
+    container_name: chat-postgres
+    restart: always
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: chat
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - chat-network
+
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: chat-rabbitmq
+    restart: always
+
+    environment:
+      RABBITMQ_DEFAULT_USER: rabbit
+      RABBITMQ_DEFAULT_PASS: rabbit
+
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - chat-network
+
+  ai-service:
+      build:
+        context: .
+        dockerfile: apps/ai-service/Dockerfile
+      container_name: chat-ai-service
+      restart: always
+      ports:
+        - "5000:5000" # یا پورت دلخواه gRPC
+      depends_on:
+        - rabbitmq
+      networks:
+      - chat-network
+  conversation-service:
+      build:
+        context: .
+        dockerfile: apps/conversation/Dockerfile
+      container_name: chat-conversation-service
+      restart: always
+      environment:
+        - DB_HOST=postgres
+        - DB_PORT=5432
+        - DB_USER=postgres
+        - DB_PASSWORD=postgres
+        - DB_NAME=chat
+      depends_on:
+        - postgres
+        - rabbitmq
+      networks:
+      - chat-network
+  gateway:
+    build:
+      context: .
+      dockerfile: apps/gateway/Dockerfile
+    container_name: chat-gateway-service
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - ai-service
+      - conversation-service
+    networks:
+      - chat-network
+  chatui:
+      build:
+        context: .
+        dockerfile: frontend/chatui/Dockerfile
+      container_name: chat-frontend
+      ports:
+        - "3001:3000"
+      networks:
+        - chat-network 
+
+volumes:
+  postgres_data:
+  rabbitmq_data:
+
+networks:
+  chat-network:
+    driver: bridge

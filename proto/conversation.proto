@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package conversation;
+
+
+service ConversationService {
+
+ rpc CreateConversation(Empty)
+ returns (ConversationResponse);
+
+
+ rpc GetConversations(Empty)
+ returns (ConversationListResponse);
+
+ rpc GetMessages(GetMessagesRequest)
+ returns (MessageListResponse);
+
+  rpc DeleteConversation(GetMessagesRequest)
+ returns (Empty);
+
+}
+message Empty {
+}
+
+message GetMessagesRequest {
+ string conversationId = 1;
+}
+message ConversationResponse {
+ string id = 1;
+ string title = 2;
+ string createdAt = 3;
+
+}
+
+
+message ConversationListResponse {
+ repeated ConversationResponse conversations = 1;
+}
+
+message MessageResponse {
+ string id = 1;
+ string role = 2;
+ string content = 3;
+ string createdAt = 4;
+}
+
+
+message MessageListResponse {
+ repeated MessageResponse messages = 1;
+}

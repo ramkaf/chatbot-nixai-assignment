@@ -1,0 +1,33 @@
+{
+  "name": "chat-monorepo",
+  "private": true,
+  "workspaces": [
+    "apps/ai-service",
+    "apps/conversation",
+    "apps/gateway",
+    "frontend/chatui"
+  ],
+  "scripts": {
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "install:all": "npm install",
+    "dev:ai": "npm run start:dev --workspace=ai-service",
+    "dev:conv": "npm run start:dev --workspace=conversation",
+    "dev:gateway": "npm run start:dev --workspace=gateway",
+    "dev:ui": "npm run dev --workspace=chatui -- -p 3001",
+    "start:all": "npm run docker:up && concurrently \"npm run dev:ai\" \"npm run dev:conv\" \"npm run dev:gateway\" \"npm run dev:web\" --names \"AI,CONV,GW,WEB\" --prefix-colors \"cyan,magenta,green,yellow\""
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.3",
+    "grpc-tools": "^1.13.1",
+    "ts-proto": "^2.12.0"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.13.0",
+    "@grpc/grpc-js": "^1.14.4",
+    "@grpc/proto-loader": "^0.8.1",
+    "@nestjs/microservices": "^11.1.28",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  }
+}

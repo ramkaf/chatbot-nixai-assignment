@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Streaming Chat</title>
+
+<style>
+body{
+    font-family: Arial;
+    max-width:800px;
+    margin:40px auto;
+}
+
+textarea{
+    width:100%;
+    height:80px;
+}
+
+button{
+    margin-top:10px;
+    padding:10px 20px;
+}
+
+#output{
+    margin-top:20px;
+    border:1px solid #ddd;
+    padding:20px;
+    min-height:150px;
+    white-space:pre-wrap;
+}
+</style>
+
+</head>
+
+<body>
+
+<h2>Streaming Chat Test</h2>
+
+<textarea id="prompt">Explain RabbitMQ</textarea>
+
+<br>
+
+<button onclick="send()">Send</button>
+
+<div id="output"></div>
+
+<script>
+
+async function send(){
+
+    const prompt =
+        document.getElementById("prompt").value;
+
+    const output =
+        document.getElementById("output");
+
+    output.textContent="";
+
+    const response = await fetch(
+        "http://localhost:3000/chat",
+        {
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+                prompt
+            })
+
+        }
+    );
+
+    const reader =
+        response.body.getReader();
+
+    const decoder =
+        new TextDecoder();
+
+    while(true){
+
+        const {done,value} =
+            await reader.read();
+
+        if(done){
+            break;
+        }
+
+        output.textContent +=
+            decoder.decode(value);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
